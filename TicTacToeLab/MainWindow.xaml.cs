@@ -13,17 +13,37 @@ namespace TicTacToeLab
         private bool isPvE = false;
         private bool isHardMode = false;
 
-        // Массив кнопок для удобного доступа
+        // Счётчик побед
+        private int scoreX = 0;
+        private int scoreO = 0;
+
+        // Кастомные символы
+        private string currentSymbolX = "X";
+        private string currentSymbolO = "O";
+
         private Button[] cells;
 
         public MainWindow()
         {
             InitializeComponent();
-
-            // Инициализируем массив кнопок
             cells = new Button[] { Cell0, Cell1, Cell2, Cell3, Cell4, Cell5, Cell6, Cell7, Cell8 };
 
+            // Подписка на события
             ModeCombo.SelectionChanged += ModeCombo_SelectionChanged;
+            DifficultyCombo.SelectionChanged += (s, e) => {
+                isHardMode = DifficultyCombo.SelectedIndex == 1;
+            };
+
+            // Обработка выбора символов
+            SymbolX.SelectionChanged += (s, e) => {
+                if (SymbolX.SelectedItem is ComboBoxItem item)
+                    currentSymbolX = item.Content.ToString();
+            };
+
+            SymbolO.SelectionChanged += (s, e) => {
+                if (SymbolO.SelectedItem is ComboBoxItem item)
+                    currentSymbolO = item.Content.ToString();
+            };
 
             InitGame();
         }
@@ -31,18 +51,19 @@ namespace TicTacToeLab
         private void ModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             isPvE = ModeCombo.SelectedIndex == 1;
-            DifficultyPanel.Visibility = isPvE ? Visibility.Visible : Visibility.Collapsed;
+            if (DifficultyPanel != null)
+            {
+                DifficultyPanel.Visibility = isPvE ? Visibility.Visible : Visibility.Collapsed;
+            }
             InitGame();
         }
 
         private void InitGame()
         {
-            // Сброс поля
             for (int i = 0; i < 9; i++) board[i] = '\0';
             currentPlayer = 'X';
             isGameActive = true;
 
-            // Сброс интерфейса
             StatusText.Text = "Ходит: X";
             StatusText.Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 255));
             GameOverOverlay.Visibility = Visibility.Collapsed;
@@ -51,9 +72,9 @@ namespace TicTacToeLab
             {
                 btn.Content = "";
                 btn.IsEnabled = true;
-                // Возвращаем обычный цвет фона
                 var border = FindVisualChild<Border>(btn);
-                if (border != null) border.Background = new SolidColorBrush(Color.FromRgb(43, 43, 64));
+                if (border != null)
+                    border.Background = new SolidColorBrush(Color.FromRgb(43, 43, 64));
             }
         }
 
@@ -69,7 +90,6 @@ namespace TicTacToeLab
 
             if (isGameActive && isPvE && currentPlayer == 'O')
             {
-
                 SetBoardEnabled(false);
                 System.Threading.Thread.Sleep(300);
                 Dispatcher.Invoke(() => {
@@ -87,16 +107,23 @@ namespace TicTacToeLab
         private void MakeMove(int index, char player)
         {
             board[index] = player;
-            cells[index].Content = player.ToString();
 
-            // Цвета для X и O
+            // Используем кастомные символы
+            string symbol = (player == 'X') ? currentSymbolX : currentSymbolO;
+            cells[index].Content = symbol;
+
             cells[index].Foreground = player == 'X' ?
                 new SolidColorBrush(Color.FromRgb(255, 121, 198)) :
                 new SolidColorBrush(Color.FromRgb(139, 233, 253));
 
             cells[index].IsEnabled = false;
 
-            // Проверка победы с получением линии
+            var border = FindVisualChild<Border>(cells[index]);
+            if (border != null)
+            {
+                border.Background = new SolidColorBrush(Color.FromRgb(30, 30, 50));
+            }
+
             int[] winningLine = CheckWin(player);
             if (winningLine != null)
             {
@@ -123,21 +150,38 @@ namespace TicTacToeLab
             isGameActive = false;
             StatusText.Text = $"Победил: {winner}";
 
-            // Подсвечиваем победную линию зеленым
             foreach (int i in line)
             {
                 var border = FindVisualChild<Border>(cells[i]);
                 if (border != null)
                 {
-                    border.Background = new SolidColorBrush(Color.FromRgb(80, 250, 123)); // Яркий зеленый
-                    cells[i].Foreground = new SolidColorBrush(Color.FromRgb(40, 40, 40)); // Темный текст для контраста
+                    border.Background = new SolidColorBrush(Color.FromRgb(50, 205, 50));
+                    cells[i].Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 255));
                 }
             }
+
             GameOverOverlay.Visibility = Visibility.Visible;
             WinnerText.Text = $"ПОБЕДИЛ {winner}!";
             WinnerText.Foreground = winner == 'X' ?
                 new SolidColorBrush(Color.FromRgb(255, 121, 198)) :
                 new SolidColorBrush(Color.FromRgb(139, 233, 253));
+
+            // Обновляем счётчик
+            UpdateScore(winner);
+        }
+
+        private void UpdateScore(char winner)
+        {
+            if (winner == 'X')
+            {
+                scoreX++;
+                ScoreX.Text = scoreX.ToString();
+            }
+            else
+            {
+                scoreO++;
+                ScoreO.Text = scoreO.ToString();
+            }
         }
 
         private void ComputerMove()
@@ -217,7 +261,6 @@ namespace TicTacToeLab
             }
         }
 
-        // Возвращает массив индексов победной линии или null
         private int[] CheckWin(char player) => CheckWinState(player);
 
         private int[] CheckWinState(char player)
@@ -253,10 +296,6 @@ namespace TicTacToeLab
                 }
             }
             return null;
-        }
-        private void DifficultyCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            isHardMode = DifficultyCombo.SelectedIndex == 1;
         }
     }
 }

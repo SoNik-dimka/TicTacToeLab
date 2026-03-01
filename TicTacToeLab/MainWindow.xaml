@@ -1,7 +1,7 @@
 ﻿<Window x:Class="TicTacToeLab.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Крестики-Нолики v1" Height="650" Width="450"
+        Title="Крестики-Нолики v2" Height="700" Width="450"
         Background="#1e1e2e" Foreground="White"
         FontFamily="Segoe UI" WindowStartupLocation="CenterScreen">
 
@@ -23,24 +23,10 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="#3b3b55"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#1a1a2e"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="MenuButton" TargetType="Button">
-            <Setter Property="Background" Value="#ff79c6"/>
-            <Setter Property="Foreground" Value="#1e1e2e"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="15,5"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="20">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -50,14 +36,31 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Панель настроек -->
-        <StackPanel Grid.Row="0" Margin="20" HorizontalAlignment="Center">
-            <Label FontSize="15" Margin="0,0,0,1" HorizontalAlignment="Center" >Шаринский Дмитрий ИСП9-23-4</Label>
+        <!-- СЧЁТЧИК ПОБЕД -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,10">
+            <Border Background="#2b2b40" CornerRadius="10" Padding="15,10" Margin="5">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="X: " Foreground="#ff79c6" FontWeight="Bold" FontSize="16"/>
+                    <TextBlock x:Name="ScoreX" Text="0" Foreground="White" FontWeight="Bold" FontSize="16"/>
+                </StackPanel>
+            </Border>
+            <Border Background="#2b2b40" CornerRadius="10" Padding="15,10" Margin="5">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="O: " Foreground="#8be9fd" FontWeight="Bold" FontSize="16"/>
+                    <TextBlock x:Name="ScoreO" Text="0" Foreground="White" FontWeight="Bold" FontSize="16"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ПАНЕЛЬ НАСТРОЕК -->
+        <StackPanel Grid.Row="1" Margin="20" HorizontalAlignment="Center">
             <TextBlock Text="Настройки игры" FontSize="20" Margin="0,0,0,10" HorizontalAlignment="Center"/>
+
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock Text="Режим:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <ComboBox x:Name="ModeCombo" Width="150" SelectedIndex="0">
@@ -65,21 +68,51 @@
                     <ComboBoxItem Content="Против Компьютера"/>
                 </ComboBox>
             </StackPanel>
-            <!-- Панель сложности (по умолчанию скрыта) -->
+
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0" x:Name="DifficultyPanel" Visibility="Collapsed">
                 <TextBlock Text="Сложность:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox x:Name="DifficultyCombo" Width="150" SelectedIndex="0" 
-          SelectionChanged="DifficultyCombo_SelectionChanged">
+                <ComboBox x:Name="DifficultyCombo" Width="150" SelectedIndex="0">
                     <ComboBoxItem Content="Легко"/>
                     <ComboBoxItem Content="Невозможно"/>
                 </ComboBox>
             </StackPanel>
 
-            <Button Content="Начать заново" Style="{StaticResource MenuButton}" Click="Restart_Click" Margin="0,15,0,0"/>
+            <!-- КАСТОМИЗАЦИЯ СИМВОЛОВ -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                <TextBlock Text="Символ X:" VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12"/>
+                <ComboBox x:Name="SymbolX" Width="60" SelectedIndex="0">
+                    <ComboBoxItem Content="X"/>
+                    <ComboBoxItem Content="★"/>
+                    <ComboBoxItem Content="☺"/>
+                    <ComboBoxItem Content="⚡"/>
+                    <ComboBoxItem Content="♥"/>
+                </ComboBox>
+
+                <TextBlock Text="O:" VerticalAlignment="Center" Margin="10,0,5,0" FontSize="12"/>
+                <ComboBox x:Name="SymbolO" Width="60" SelectedIndex="0">
+                    <ComboBoxItem Content="O"/>
+                    <ComboBoxItem Content="●"/>
+                    <ComboBoxItem Content="☹"/>
+                    <ComboBoxItem Content="◉"/>
+                    <ComboBoxItem Content="♦"/>
+                </ComboBox>
+            </StackPanel>
+
+            <Button Content="Начать заново" Click="Restart_Click" Margin="0,15,0,0" 
+                    Background="#ff79c6" Foreground="#1e1e2e" FontWeight="Bold" 
+                    Padding="15,5" BorderThickness="0" Cursor="Hand" Width="200">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="20">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
         </StackPanel>
 
-        <!-- Игровое поле -->
-        <UniformGrid Grid.Row="1" Rows="3" Columns="3" Margin="20">
+        <!-- ИГРОВОЕ ПОЛЕ -->
+        <UniformGrid Grid.Row="2" Rows="3" Columns="3" Margin="20">
             <Button x:Name="Cell0" Style="{StaticResource CellButton}" Click="Cell_Click" Tag="0"/>
             <Button x:Name="Cell1" Style="{StaticResource CellButton}" Click="Cell_Click" Tag="1"/>
             <Button x:Name="Cell2" Style="{StaticResource CellButton}" Click="Cell_Click" Tag="2"/>
@@ -91,17 +124,47 @@
             <Button x:Name="Cell8" Style="{StaticResource CellButton}" Click="Cell_Click" Tag="8"/>
         </UniformGrid>
 
-        <!-- Статус -->
-        <TextBlock Grid.Row="2" x:Name="StatusText" Text="Ходит: X" FontSize="18" 
+        <!-- СТАТУС -->
+        <TextBlock Grid.Row="3" x:Name="StatusText" Text="Ходит: X" FontSize="18" 
                    HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
-        <!-- Слой победы (Overlay) -->
-        <Border x:Name="GameOverOverlay" Background="#80000000" Grid.RowSpan="3" Visibility="Collapsed">
-            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Background="#2b2b40">
-                <TextBlock x:Name="WinnerText" Text="ПОБЕДА!" FontSize="30" FontWeight="Bold" 
-                           HorizontalAlignment="Center" Margin="0,0,0,20" Foreground="#50fa7b"/>
-                <Button Content="Играть снова" Style="{StaticResource MenuButton}" Click="Restart_Click"/>
-            </StackPanel>
+        <!-- ОКНО ПОБЕДЫ -->
+        <Border x:Name="GameOverOverlay" Background="#80000000" Grid.RowSpan="4" Visibility="Collapsed">
+            <Border Background="#2b2b40" 
+                    Padding="20,15" 
+                    CornerRadius="15"
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center"
+                    MinWidth="200"
+                    MaxWidth="300">
+                <StackPanel>
+                    <TextBlock x:Name="WinnerText" 
+                               Text="ПОБЕДА!" 
+                               FontSize="28" 
+                               FontWeight="Bold" 
+                               HorizontalAlignment="Center" 
+                               Margin="0,0,0,15" 
+                               Foreground="#50fa7b"/>
+                    <Button Content="Играть снова" 
+                            Click="Restart_Click" 
+                            Background="#ff79c6" 
+                            Foreground="#1e1e2e" 
+                            FontWeight="Bold" 
+                            Padding="15,5" 
+                            BorderThickness="0" 
+                            Cursor="Hand"
+                            HorizontalAlignment="Center"
+                            Width="150">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="20">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Border>
         </Border>
     </Grid>
 </Window>
