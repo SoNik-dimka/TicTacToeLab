@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TicTacToeLab")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+67a7b9de338d0d8c33541e3b0da443fb68991395")]
 [assembly: System.Reflection.AssemblyProductAttribute("TicTacToeLab")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TicTacToeLab")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
